@@ -108,7 +108,7 @@
   }
   .card-line .card-name { color: #000; font-weight: 400; }
 
-  /* TOUCH CAPTURE (transparente, deja pasar scroll) */
+  /* TOUCH CAPTURE */
   .touch-capture {
     position: absolute; inset: 0; z-index: 90;
     display: none; background: transparent;
@@ -155,7 +155,7 @@
   <!-- MAIN -->
   <div class="main-view" id="mainView"></div>
 
-  <!-- TOUCH CAPTURE (solo referencia, no bloquea) -->
+  <!-- TOUCH CAPTURE -->
   <div class="touch-capture" id="touchCapture"></div>
 
   <!-- MATRIX DEBUG -->
@@ -178,8 +178,6 @@
 const CARTA_FORZADA = "A♦️";
 const DIGITS = ["1","2","3","4","5","6","7","8","9","*","0","#"];
 
-/* 16 notas repartidas en fechas pasadas.
-   "Cartas" está en la POSICIÓN 7 (índice 6). */
 const NOTE_GROUPS = [
   {
     date: "Ayer",
@@ -262,6 +260,9 @@ let forcedNumber = null;
 let firstDigit = null;
 let firstTouchTime = 0;
 let captureEnabled = true;
+
+/* NUEVO: modo entrenamiento */
+let trainingMode = false;
 
 /* ============================================================
    BARAJA
@@ -378,9 +379,7 @@ function renderFolder() {
   firstDigit = null;
   document.getElementById("touchCapture").classList.add("active");
 
-  /* Activar triple-tap sobre "Listas" para modo entrenamiento */
   attachFolderTitleTripleTap();
-  /* Adjuntar handler de Cartas */
   attachCartasHandler();
 }
 
@@ -431,18 +430,22 @@ function openNote(note, number) {
 }
 
 /* ============================================================
-   CAPTURA DE LOS 2 PRIMEROS TOQUES
+   TOAST — SOLO VISIBLE EN MODO ENTRENAMIENTO
    ============================================================ */
 const matrixDebug = document.getElementById("matrixDebug");
 const debugToast = document.getElementById("debugToast");
 
 function showToast(msg) {
+  if (!trainingMode) return; // silencio total en modo normal
   debugToast.textContent = msg;
   debugToast.classList.add("show");
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => debugToast.classList.remove("show"), 1400);
 }
 
+/* ============================================================
+   CELDA DE LA MATRIZ 3x4
+   ============================================================ */
 function cellFromPoint(x, y) {
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -451,7 +454,9 @@ function cellFromPoint(x, y) {
   return DIGITS[row * 3 + col];
 }
 
-/* TOQUE 1: primer pointerdown en la pantalla (inicio del swipe) */
+/* ============================================================
+   TOQUE 1: primer pointerdown en la pantalla (inicio del swipe)
+   ============================================================ */
 function onDocPointerDown(e) {
   if (!captureEnabled || currentView !== "folder") return;
   if (firstDigit !== null) return;
@@ -466,7 +471,9 @@ function onDocPointerDown(e) {
 }
 document.addEventListener("pointerdown", onDocPointerDown, true);
 
-/* TOQUE 2: click sobre la fila de "Cartas" */
+/* ============================================================
+   TOQUE 2: click sobre la fila de "Cartas"
+   ============================================================ */
 function attachCartasHandler() {
   const cartasRow = document.querySelector('.note-row[data-id="cartas"]');
   if (!cartasRow) return;
@@ -503,7 +510,7 @@ function findNoteById(id) {
 
 /* ============================================================
    MODO ENTRENAMIENTO: TRIPLE TAP SOBRE "Listas"
-   Activa/desactiva la matriz visible.
+   Alterna trainingMode + matriz visible.
    ============================================================ */
 function attachFolderTitleTripleTap() {
   const title = document.getElementById("folderTitle");
@@ -519,9 +526,9 @@ function attachFolderTitleTripleTap() {
     timer = setTimeout(() => { taps = 0; }, 600);
 
     if (taps === 3) {
-      matrixDebug.classList.toggle("on");
-      const isOn = matrixDebug.classList.contains("on");
-      showToast(isOn ? "Modo entrenamiento ON" : "Modo entrenamiento OFF");
+      trainingMode = !trainingMode;
+      matrixDebug.classList.toggle("on", trainingMode);
+      showToast(trainingMode ? "Modo entrenamiento ON" : "Modo entrenamiento OFF");
       taps = 0;
     }
   });
@@ -532,6 +539,7 @@ function attachFolderTitleTripleTap() {
    ============================================================ */
 document.getElementById("backBtn").addEventListener("click", () => {
   if (currentView === "note") renderFolder();
+  // En modo normal no mostramos nada al pulsar "Carpetas" estando ya en lista
   else showToast("Volver a Carpetas");
 });
 
