@@ -49,7 +49,6 @@
   .nav-left .chevron { font-size:24px; line-height:1; font-weight:300; margin-top:-2px; }
   .nav-right { display:flex; align-items:center; gap:18px; color:var(--ios-yellow); }
   .nav-btn { display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ios-yellow); }
-  .nav-btn.disabled { color:#c7c7cc; }
 
   /* MAIN */
   .main-view {
@@ -528,8 +527,6 @@ function build52DeckWithForced(pos) {
    ============================================================ */
 const svgShare = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
 const svgMore = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><circle cx="8" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>`;
-const svgUndo = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 12h7a2.5 2.5 0 0 1 0 5h-2"/><path d="M10.5 9.5L8 12l2.5 2.5"/></svg>`;
-const svgRedo = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M16 12H9a2.5 2.5 0 0 0 0 5h2"/><path d="M13.5 9.5L16 12l-2.5 2.5"/></svg>`;
 
 /* ============================================================
    HELPERS
@@ -586,7 +583,6 @@ function renderList() {
     </div>
   `;
 
-  // Agrupar por fecha
   const groups = {};
   NOTES.forEach(n => {
     const key = n.date || "Hoy";
@@ -648,8 +644,6 @@ function openNote(note, number) {
   document.getElementById("backBtn").classList.remove("hidden");
   document.getElementById("backText").textContent = "Notas";
   document.getElementById("navRight").innerHTML = `
-    <div class="nav-btn">${svgUndo}</div>
-    <div class="nav-btn disabled">${svgRedo}</div>
     <div class="nav-btn">${svgShare}</div>
     <div class="nav-btn">${svgMore}</div>
   `;
