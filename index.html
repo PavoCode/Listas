@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Notas</title>
+<style>
+  :root {
+    --ios-yellow: #e5a400;
+    --ios-bg: #f2f2f7;
+    --ios-card: #ffffff;
+    --ios-separator: #e5e5ea;
+    --ios-text: #000000;
+    --ios-subtext: #8e8e93;
+    --ios-search: #e3e3e8;
+  }
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+  }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--ios-bg);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    position: relative; width: 100%; height: 100%;
+    background: var(--ios-bg);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  /* NAV BAR */
+  .navbar {
+    padding: 14px 16px 4px;
+    padding-top: max(14px, env(safe-area-inset-top));
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--ios-bg); flex-shrink: 0; min-height: 44px;
+  }
+  .navbar.note-mode { background: #ffffff; }
+  .nav-left {
+    display: flex; align-items: center;
+    color: var(--ios-yellow); font-size: 17px; cursor: pointer; gap: 3px;
+  }
+  .nav-left .chevron { font-size: 24px; line-height: 1; font-weight: 300; margin-top: -2px; }
+  .nav-right { display: flex; align-items: center; gap: 18px; color: var(--ios-yellow); }
+  .nav-btn { display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ios-yellow); }
+  .nav-btn.disabled { color: #c7c7cc; }
+
+  /* MAIN */
+  .main-view {
+    flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: var(--ios-bg);
+  }
+  .main-view.note-mode { background: #ffffff; }
+
+  /* FOLDER */
+  .folder-header { padding: 4px 20px 10px; }
+  .folder-title { font-size: 34px; font-weight: 700; color: #000; letter-spacing: 0.3px; }
+
+  .search-container { padding: 4px 16px 14px; }
+  .search-bar {
+    background: var(--ios-search); border-radius: 10px; height: 38px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 10px; color: var(--ios-subtext); font-size: 17px;
+  }
+  .search-left { display: flex; align-items: center; gap: 6px; }
+
+  .section-header {
+    padding: 10px 20px 8px; font-size: 22px; font-weight: 700; color: #000;
+  }
+
+  .notes-card {
+    margin: 0 16px 22px; background: var(--ios-card);
+    border-radius: 12px; overflow: hidden;
+  }
+
+  .note-row {
+    padding: 11px 16px 10px; border-bottom: 0.5px solid var(--ios-separator);
+    margin-left: 16px; padding-left: 0; cursor: pointer;
+  }
+  .note-row:last-child { border-bottom: none; }
+  .note-row-title { font-size: 17px; font-weight: 600; color: #000; margin-bottom: 3px; }
+  .note-row-sub {
+    font-size: 15px; color: var(--ios-subtext);
+    display: flex; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* NOTE VIEW */
+  .note-title-header {
+    padding: 6px 16px 8px; font-size: 34px; font-weight: 700;
+    color: #2c2c2e; background: #fff;
+  }
+  .note-body {
+    padding: 0 16px 40px; font-size: 17px; line-height: 1.45;
+    color: #000; background: #fff;
+  }
+  .card-line {
+    padding: 4px 0; display: flex; align-items: baseline;
+    font-size: 17px; color: #000;
+  }
+  .card-line .num {
+    color: #000; font-weight: 400; min-width: 30px; text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-line .card-name { color: #000; font-weight: 400; }
+
+  /* TOUCH CAPTURE (transparente, deja pasar scroll) */
+  .touch-capture {
+    position: absolute; inset: 0; z-index: 90;
+    display: none; background: transparent;
+    pointer-events: none;
+  }
+  .touch-capture.active { display: block; }
+
+  /* MATRIX DEBUG */
+  .matrix-debug {
+    position: absolute; inset: 0; z-index: 95; display: none;
+    grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr);
+    pointer-events: none;
+  }
+  .matrix-debug.on { display: grid; }
+  .matrix-debug div {
+    border: 1px dashed rgba(255,0,0,.4); color: rgba(255,0,0,.7);
+    font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* TOAST */
+  .debug-toast {
+    position: fixed; top: 60px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,.82); color: #fff; padding: 8px 16px;
+    border-radius: 20px; font-size: 14px; z-index: 999;
+    pointer-events: none; opacity: 0; transition: opacity .25s;
+  }
+  .debug-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- NAV BAR -->
+  <div class="navbar" id="navbar">
+    <div class="nav-left" id="backBtn">
+      <span class="chevron">‹</span>
+      <span id="backText">Carpetas</span>
+    </div>
+    <div class="nav-right" id="navRight"></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-view" id="mainView"></div>
+
+  <!-- TOUCH CAPTURE (solo referencia, no bloquea) -->
+  <div class="touch-capture" id="touchCapture"></div>
+
+  <!-- MATRIX DEBUG -->
+  <div class="matrix-debug" id="matrixDebug">
+    <div>1</div><div>2</div><div>3</div>
+    <div>4</div><div>5</div><div>6</div>
+    <div>7</div><div>8</div><div>9</div>
+    <div>*</div><div>0</div><div>#</div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="debug-toast" id="debugToast"></div>
+
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN
+   ============================================================ */
+const CARTA_FORZADA = "A♦️";
+const DIGITS = ["1","2","3","4","5","6","7","8","9","*","0","#"];
+
+/* 16 notas repartidas en fechas pasadas.
+   "Cartas" está en la POSICIÓN 7 (índice 6). */
+const NOTE_GROUPS = [
+  {
+    date: "Ayer",
+    notes: [
+      { id: "trucos",    title: "Trucos",    preview: "Forzaje con baraja, doble lift, glide…", time: "6:37 p.m." },
+      { id: "planes",    title: "Planes",    preview: "Cena el viernes, viaje en primavera…", time: "6:37 p.m." },
+      { id: "actores",   title: "Actores",   preview: "Peliculas favoritas y actuaciones…",  time: "6:37 p.m." }
+    ]
+  },
+  {
+    date: "Viernes",
+    notes: [
+      { id: "ideas",     title: "Ideas",     preview: "App de notas, rutina nueva…",          time: "8:12 p.m." },
+      { id: "paises",    title: "Países",    preview: "España, Francia, Italia, Japón…",      time: "7:40 p.m." },
+      { id: "compras",   title: "Compras",   preview: "Leche, pan, huevos, café…",            time: "6:15 p.m." }
+    ]
+  },
+  {
+    date: "Jueves",
+    notes: [
+      { id: "cartas",    title: "Cartas",    preview: "Baraja de póker revuelta: 1. 3 ❤️, 2. 4 ❤️…", time: "5:02 p.m." },
+      { id: "peliculas", title: "Películas", preview: "El Padrino, Pulp Fiction, Matrix…",    time: "4:30 p.m." }
+    ]
+  },
+  {
+    date: "12 de noviembre",
+    notes: [
+      { id: "libros",    title: "Libros",    preview: "El Quijote, 1984, Dune…",              time: "9:10 a.m." },
+      { id: "musica",    title: "Música",    preview: "Playlist para entrenar, relajarse…",   time: "8:45 a.m." }
+    ]
+  },
+  {
+    date: "5 de noviembre",
+    notes: [
+      { id: "recetas",   title: "Recetas",   preview: "Tortilla, pasta, ensalada…",           time: "7:20 p.m." },
+      { id: "trabajo",   title: "Trabajo",   preview: "Reunión lunes, informe viernes…",      time: "6:00 p.m." }
+    ]
+  },
+  {
+    date: "28 de octubre",
+    notes: [
+      { id: "regalos",   title: "Regalos",   preview: "Cumpleaños de Marta, Navidad…",       time: "8:00 p.m." },
+      { id: "viajes",    title: "Viajes",    preview: "Roma en marzo, Lisboa en mayo…",       time: "7:15 p.m." }
+    ]
+  },
+  {
+    date: "15 de octubre",
+    notes: [
+      { id: "ejercicio", title: "Ejercicio", preview: "Correr 3 veces por semana, gym…",      time: "10:00 a.m." },
+      { id: "finanzas",  title: "Finanzas",  preview: "Ahorro mensual, inversión…",           time: "9:30 a.m." }
+    ]
+  }
+];
+
+const NOTE_BODIES = {
+  trucos: "Trucos de magia:\n\nForzaje con baraja\nDoble lift\nGlide\nCarta marcada\nBaraja apilada",
+  planes: "Planes próximos:\n\nCena el viernes\nViaje en primavera\nConcierto en diciembre\nCumpleaños de Marta",
+  actores: "Actores y películas:\n\nLeonardo DiCaprio\nTom Hanks\nMeryl Streep\nMorgan Freeman",
+  ideas: "Ideas:\n\nApp de notas para magos\nRutina nueva de forzaje\nVídeo para redes\nSistema de listas",
+  paises: "Países que quiero visitar:\n\nEspaña\nFrancia\nItalia\nJapón\nIslandia\nNueva Zelanda",
+  compras: "Lista de la compra:\n\nLeche\nPan\nHuevos\nCafé\nManzanas\nDetergente",
+  peliculas: "Películas favoritas:\n\nEl Padrino\nPulp Fiction\nMatrix\nInterstellar\nGladiator",
+  libros: "Libros pendientes:\n\nEl Quijote\n1984\nDune\nCien años de soledad",
+  musica: "Música:\n\nPlaylist entrenamiento\nPlaylist relajarse\nPlaylist concentración\nPlaylist fiesta",
+  recetas: "Recetas:\n\nTortilla de patatas\nPasta carbonara\nEnsalada César\nSopa de verduras",
+  trabajo: "Trabajo:\n\nReunión el lunes\nInforme el viernes\nActualizar CV\nPreparar presentación",
+  regalos: "Regalos:\n\nCumpleaños de Marta\nNavidad\nAniversario\nDía del padre",
+  viajes: "Viajes:\n\nRoma en marzo\nLisboa en mayo\nParís en verano\nBerlín en otoño",
+  ejercicio: "Ejercicio:\n\nCorrer 3 veces por semana\nGimnasio lunes y jueves\nEstiramientos diarios",
+  finanzas: "Finanzas:\n\nAhorro mensual\nInversión a largo plazo\nFondo de emergencia\nPresupuesto anual"
+};
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+let currentView = "folder";
+let currentNote = null;
+let forcedNumber = null;
+
+let firstDigit = null;
+let firstTouchTime = 0;
+let captureEnabled = true;
+
+/* ============================================================
+   BARAJA
+   ============================================================ */
+const PALOS = ["♦️","♥️","♣️","♠️"];
+const VALORES = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+
+function buildDeck() {
+  const d = [];
+  for (const palo of PALOS) for (const val of VALORES) d.push(val + " " + palo);
+  return d;
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function build52DeckWithForced(pos) {
+  let deck = shuffle(buildDeck()).filter(c => c !== "A ♦️");
+  const list = []; let di = 0;
+  for (let i = 1; i <= 52; i++) {
+    if (i === pos) list.push({ n: i, card: CARTA_FORZADA });
+    else list.push({ n: i, card: deck[di++] });
+  }
+  return list;
+}
+
+/* ============================================================
+   SVGs
+   ============================================================ */
+const svgShare = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
+const svgMore = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><circle cx="8" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>`;
+const svgUndo = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 12h7a2.5 2.5 0 0 1 0 5h-2"/><path d="M10.5 9.5L8 12l2.5 2.5"/></svg>`;
+const svgRedo = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M16 12H9a2.5 2.5 0 0 0 0 5h2"/><path d="M13.5 9.5L16 12l-2.5 2.5"/></svg>`;
+const svgChecklist = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="6.5" r="2.2"/><path d="M10 6.5h10"/><circle cx="5.5" cy="17.5" r="2.2"/><path d="M10 17.5h10"/></svg>`;
+const svgPaperclip = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.7-7.7"/></svg>`;
+const svgMarkup = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9 16.5l3-9 3 9"/><path d="M10 14h4"/></svg>`;
+const svgCompose = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+
+/* ============================================================
+   RENDER CARPETA
+   ============================================================ */
+function renderFolder() {
+  currentView = "folder";
+  currentNote = null;
+  forcedNumber = null;
+  firstDigit = null;
+
+  document.getElementById("navbar").classList.remove("note-mode");
+  document.getElementById("mainView").classList.remove("note-mode");
+
+  document.getElementById("backText").textContent = "Carpetas";
+  document.getElementById("navRight").innerHTML = `
+    <div class="nav-btn">${svgShare}</div>
+    <div class="nav-btn">${svgMore}</div>
+  `;
+
+  const main = document.getElementById("mainView");
+  main.innerHTML = `
+    <div class="folder-header">
+      <div class="folder-title" id="folderTitle">Listas</div>
+    </div>
+    <div class="search-container">
+      <div class="search-bar">
+        <div class="search-left">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/>
+          </svg>
+          <span>Buscar</span>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="1.9" stroke-linecap="round">
+          <rect x="9" y="2.5" width="6" height="11" rx="3"/>
+          <path d="M5.5 11a6.5 6.5 0 0 0 13 0"/>
+          <path d="M12 17.5V21"/><path d="M9 21h6"/>
+        </svg>
+      </div>
+    </div>
+  `;
+
+  NOTE_GROUPS.forEach(group => {
+    const header = document.createElement("div");
+    header.className = "section-header";
+    header.textContent = group.date;
+    main.appendChild(header);
+
+    const card = document.createElement("div");
+    card.className = "notes-card";
+
+    group.notes.forEach(n => {
+      const row = document.createElement("div");
+      row.className = "note-row";
+      row.dataset.id = n.id;
+      row.innerHTML = `
+        <div class="note-row-title">${n.title}</div>
+        <div class="note-row-sub"><span>${n.time}</span><span>${n.preview}</span></div>
+      `;
+      row.addEventListener("click", (e) => {
+        if (row.dataset.handled === "1") {
+          row.dataset.handled = "0";
+          return;
+        }
+        openNote(n, n.id === "cartas" ? (forcedNumber || 42) : null);
+      });
+      card.appendChild(row);
+    });
+
+    main.appendChild(card);
+  });
+
+  captureEnabled = true;
+  firstDigit = null;
+  document.getElementById("touchCapture").classList.add("active");
+
+  /* Activar triple-tap sobre "Listas" para modo entrenamiento */
+  attachFolderTitleTripleTap();
+  /* Adjuntar handler de Cartas */
+  attachCartasHandler();
+}
+
+/* ============================================================
+   RENDER NOTA
+   ============================================================ */
+function openNote(note, number) {
+  currentView = "note";
+  currentNote = note;
+  forcedNumber = number;
+
+  captureEnabled = false;
+  document.getElementById("touchCapture").classList.remove("active");
+
+  document.getElementById("navbar").classList.add("note-mode");
+  document.getElementById("mainView").classList.add("note-mode");
+
+  document.getElementById("backText").textContent = "Listas";
+  document.getElementById("navRight").innerHTML = `
+    <div class="nav-btn">${svgUndo}</div>
+    <div class="nav-btn disabled">${svgRedo}</div>
+    <div class="nav-btn">${svgShare}</div>
+    <div class="nav-btn">${svgMore}</div>
+  `;
+
+  const main = document.getElementById("mainView");
+  main.innerHTML = `
+    <div class="note-title-header">${note.title}</div>
+    <div class="note-body" id="noteBody"></div>
+  `;
+
+  const body = document.getElementById("noteBody");
+
+  if (note.id === "cartas") {
+    const pos = Math.min(52, Math.max(1, number || 42));
+    const deckList = build52DeckWithForced(pos);
+    deckList.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "card-line";
+      row.innerHTML = `<span class="num">${item.n}.</span><span class="card-name">&nbsp;${item.card}</span>`;
+      body.appendChild(row);
+    });
+  } else {
+    body.textContent = NOTE_BODIES[note.id] || "No hay texto adicional";
+  }
+
+  main.scrollTop = 0;
+}
+
+/* ============================================================
+   CAPTURA DE LOS 2 PRIMEROS TOQUES
+   ============================================================ */
+const matrixDebug = document.getElementById("matrixDebug");
+const debugToast = document.getElementById("debugToast");
+
+function showToast(msg) {
+  debugToast.textContent = msg;
+  debugToast.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => debugToast.classList.remove("show"), 1400);
+}
+
+function cellFromPoint(x, y) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const col = Math.min(2, Math.max(0, Math.floor(x / (w / 3))));
+  const row = Math.min(3, Math.max(0, Math.floor(y / (h / 4))));
+  return DIGITS[row * 3 + col];
+}
+
+/* TOQUE 1: primer pointerdown en la pantalla (inicio del swipe) */
+function onDocPointerDown(e) {
+  if (!captureEnabled || currentView !== "folder") return;
+  if (firstDigit !== null) return;
+  if (e.target.closest(".navbar")) return;
+
+  const d = cellFromPoint(e.clientX, e.clientY);
+  if (!/^[0-9]$/.test(d)) return;
+
+  firstDigit = d;
+  firstTouchTime = Date.now();
+  showToast(`1er toque (swipe inicio): ${d}`);
+}
+document.addEventListener("pointerdown", onDocPointerDown, true);
+
+/* TOQUE 2: click sobre la fila de "Cartas" */
+function attachCartasHandler() {
+  const cartasRow = document.querySelector('.note-row[data-id="cartas"]');
+  if (!cartasRow) return;
+
+  cartasRow.addEventListener("click", (e) => {
+    if (!captureEnabled) return;
+    if (firstDigit === null) return;
+
+    const secondDigit = cellFromPoint(e.clientX, e.clientY);
+    if (!/^[0-9]$/.test(secondDigit)) {
+      firstDigit = null;
+      return;
+    }
+
+    const number = parseInt(firstDigit + secondDigit, 10);
+    showToast(`2do toque (tap Cartas): ${secondDigit} → Forzado: ${number}`);
+
+    cartasRow.dataset.handled = "1";
+
+    const cartasNote = findNoteById("cartas");
+    if (cartasNote) openNote(cartasNote, number);
+
+    firstDigit = null;
+  }, true);
+}
+
+function findNoteById(id) {
+  for (const g of NOTE_GROUPS) {
+    const f = g.notes.find(n => n.id === id);
+    if (f) return f;
+  }
+  return null;
+}
+
+/* ============================================================
+   MODO ENTRENAMIENTO: TRIPLE TAP SOBRE "Listas"
+   Activa/desactiva la matriz visible.
+   ============================================================ */
+function attachFolderTitleTripleTap() {
+  const title = document.getElementById("folderTitle");
+  if (!title) return;
+
+  let taps = 0;
+  let timer = null;
+
+  title.addEventListener("click", (e) => {
+    e.stopPropagation();
+    taps++;
+    clearTimeout(timer);
+    timer = setTimeout(() => { taps = 0; }, 600);
+
+    if (taps === 3) {
+      matrixDebug.classList.toggle("on");
+      const isOn = matrixDebug.classList.contains("on");
+      showToast(isOn ? "Modo entrenamiento ON" : "Modo entrenamiento OFF");
+      taps = 0;
+    }
+  });
+}
+
+/* ============================================================
+   BOTÓN VOLVER
+   ============================================================ */
+document.getElementById("backBtn").addEventListener("click", () => {
+  if (currentView === "note") renderFolder();
+  else showToast("Volver a Carpetas");
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+renderFolder();
+</script>
+</body>
+</html>
