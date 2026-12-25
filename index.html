@@ -17,7 +17,6 @@
     --ios-text: #000000;
     --ios-subtext: #8e8e93;
     --ios-search: #e3e3e8;
-    --ios-blue: #007aff;
   }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
   html, body {
@@ -32,12 +31,11 @@
     background: var(--ios-bg);
     display:flex; flex-direction:column; overflow:hidden;
   }
-
-  /* NAV BAR */
   .navbar {
     padding: 10px 16px 4px;
     display:flex; justify-content:space-between; align-items:center;
     background: var(--ios-bg); flex-shrink:0; min-height:44px;
+    position:relative;
   }
   .navbar.note-mode { background:#ffffff; }
   .nav-left {
@@ -50,14 +48,23 @@
   .nav-right { display:flex; align-items:center; gap:18px; color:var(--ios-yellow); min-width:90px; justify-content:flex-end; }
   .nav-btn { display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ios-yellow); }
 
-  /* MAIN */
+  .nav-title {
+    position:absolute; left:50%; top:10px; bottom:4px;
+    transform:translateX(-50%);
+    display:flex; align-items:center;
+    font-size:17px; font-weight:600; color:#000;
+    opacity:0; transition:opacity .15s;
+    pointer-events:none; z-index:1;
+    white-space:nowrap;
+  }
+  .nav-title.visible { opacity:1; }
+
   .main-view {
     flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch;
     background: var(--ios-bg);
   }
   .main-view.note-mode { background:#ffffff; }
 
-  /* LISTA PRINCIPAL */
   .folder-header { padding: 4px 20px 10px; }
   .folder-title { font-size:34px; font-weight:700; color:#000; letter-spacing:0.3px; }
 
@@ -69,9 +76,7 @@
   }
   .search-left { display:flex; align-items:center; gap:6px; }
 
-  .section-header {
-    padding: 10px 20px 8px; font-size:22px; font-weight:700; color:#000;
-  }
+  .section-header { padding: 10px 20px 8px; font-size:22px; font-weight:700; color:#000; }
 
   .notes-card {
     margin: 0 16px 22px; background: var(--ios-card);
@@ -89,7 +94,6 @@
     display:flex; gap:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
 
-  /* NOTE VIEW */
   .note-title-header {
     padding: 6px 16px 8px; font-size:34px; font-weight:700;
     color:#2c2c2e; background:#fff;
@@ -99,7 +103,6 @@
     color:#000; background:#fff;
   }
 
-  /* CHECKLIST REAL */
   .checklist-row {
     display:flex; align-items:flex-start; gap:10px;
     padding: 5px 0; font-size:17px; color:#000;
@@ -111,9 +114,7 @@
     flex-shrink:0; margin-top:1px; cursor:pointer;
     transition: background .15s, border-color .15s;
   }
-  .checklist-row .check.checked {
-    background: var(--ios-yellow); border-color: var(--ios-yellow);
-  }
+  .checklist-row .check.checked { background: var(--ios-yellow); border-color: var(--ios-yellow); }
   .checklist-row .check.checked::after {
     content:""; width:11px; height:6px;
     border-left:2px solid #fff; border-bottom:2px solid #fff;
@@ -122,7 +123,6 @@
   .checklist-row .text { flex:1; word-break:break-word; }
   .checklist-row .text.checked { color:var(--ios-subtext); text-decoration:line-through; }
 
-  /* BARAJA */
   .card-line {
     padding: 4px 0; display:flex; align-items:baseline;
     font-size:17px; color:#000;
@@ -130,10 +130,8 @@
   .card-line .num { color:#000; font-weight:400; min-width:30px; font-variant-numeric:tabular-nums; }
   .card-line .card-name { color:#000; font-weight:400; }
 
-  /* TEXTO */
   .plain-text { white-space:pre-wrap; }
 
-  /* BOTTOM BAR */
   .bottom-bar {
     flex-shrink:0;
     background: var(--ios-bg);
@@ -152,9 +150,7 @@
     display:flex; align-items:center; gap:22px;
     margin-left:auto; color:var(--ios-yellow);
   }
-  .bottom-bar.note-mode .bottom-tools {
-    width:100%; justify-content:space-between; gap:0;
-  }
+  .bottom-bar.note-mode .bottom-tools { width:100%; justify-content:space-between; gap:0; }
   .tool-btn {
     color: var(--ios-yellow); cursor:pointer;
     display:flex; align-items:center; justify-content:center;
@@ -162,25 +158,25 @@
   }
   .tool-btn:active { background: rgba(0,0,0,0.05); }
 
-  /* MATRIX DEBUG */
   .matrix-debug {
     position:absolute; inset:0; z-index:95; display:none;
-    grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(4,1fr);
     pointer-events:none;
   }
   .matrix-debug.on { display:grid; }
+  .matrix-debug[data-mode="number"] { grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(4,1fr); }
+  .matrix-debug[data-mode="suit"] { grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(2,1fr); }
   .matrix-debug div {
     border:1px dashed rgba(255,0,0,.4); color:rgba(255,0,0,.7);
     font-size:14px; font-weight:700;
     display:flex; align-items:center; justify-content:center;
   }
 
-  /* TOAST */
   .debug-toast {
     position:fixed; top:60px; left:50%; transform:translateX(-50%);
     background:rgba(0,0,0,.82); color:#fff; padding:8px 16px;
     border-radius:20px; font-size:14px; z-index:999;
     pointer-events:none; opacity:0; transition:opacity .25s;
+    max-width: 88%; text-align:center;
   }
   .debug-toast.show { opacity:1; }
 </style>
@@ -189,33 +185,24 @@
 
 <div class="app">
 
-  <!-- NAV BAR -->
   <div class="navbar" id="navbar">
     <div class="nav-left" id="backBtn">
       <span class="chevron">‹</span>
       <span id="backText">Carpetas</span>
     </div>
+    <div class="nav-title" id="navTitle"></div>
     <div class="nav-right" id="navRight"></div>
   </div>
 
-  <!-- MAIN -->
   <div class="main-view" id="mainView"></div>
 
-  <!-- BOTTOM BAR -->
   <div class="bottom-bar" id="bottomBar">
     <div class="bottom-count" id="bottomCount"></div>
     <div class="bottom-tools" id="bottomTools"></div>
   </div>
 
-  <!-- MATRIX DEBUG -->
-  <div class="matrix-debug" id="matrixDebug">
-    <div>1</div><div>2</div><div>3</div>
-    <div>4</div><div>5</div><div>6</div>
-    <div>7</div><div>8</div><div>9</div>
-    <div>*</div><div>0</div><div>#</div>
-  </div>
+  <div class="matrix-debug" id="matrixDebug" data-mode="number"></div>
 
-  <!-- TOAST -->
   <div class="debug-toast" id="debugToast"></div>
 
 </div>
@@ -224,242 +211,154 @@
 /* ============================================================
    CONFIGURACIÓN
    ============================================================ */
-const CARTA_FORZADA = "A♦️";
+const CARTA_FORZADA = "A ♦️";
 const DIGITS = ["1","2","3","4","5","6","7","8","9","*","0","#"];
+const SUITS_GRID = ["♣️","♥️","♠️","♦️"];
+const SUITS_NEXT = { "♣️":"♥️", "♥️":"♠️", "♠️":"♦️", "♦️":"♣️" };
+const VALORS_FACE = { 1:"A", 11:"J", 12:"Q", 13:"K" };
 
 let NOTES = [
-  // ===== HOY =====
-  { id:"compras", title:"Compras", type:"list", date:"Hoy", time:"6:15 p.m.",
+  { id:"trucos", title:"Trucos", type:"text", date:"Hoy", time:"6:37 p.m.",
+    body:"Trucos de magia:\n\nForzaje con baraja\nDoble lift\nGlide\nCarta marcada\nBaraja apilada\nForzaje clásico\nCambio de color" },
+  { id:"ideas", title:"Ideas", type:"text", date:"Hoy", time:"8:12 p.m.",
+    body:"Ideas:\n\nApp de notas para magos\nRutina nueva de forzaje\nVídeo para redes\nSistema de listas\nApp de entrenamiento\nGuion para show" },
+  { id:"paises", title:"Países", type:"list", date:"Hoy", time:"7:40 p.m.",
     items:[
-      { text:"Leche", checked:false },
-      { text:"Pan", checked:false },
-      { text:"Huevos", checked:true },
-      { text:"Café", checked:false },
-      { text:"Manzanas", checked:false },
-      { text:"Detergente", checked:true },
-      { text:"Yogur", checked:false },
-      { text:"Pasta", checked:false }
+      { text:"España", checked:true },{ text:"Francia", checked:true },
+      { text:"Italia", checked:false },{ text:"Japón", checked:false },
+      { text:"Islandia", checked:false },{ text:"Nueva Zelanda", checked:false },
+      { text:"Noruega", checked:false },{ text:"Canadá", checked:false }
     ]},
-
-  { id:"pendientes", title:"Pendientes", type:"list", date:"Hoy", time:"8:12 p.m.",
-    items:[
-      { text:"Llamar al banco", checked:false },
-      { text:"Recoger paquete", checked:false },
-      { text:"Renovar DNI", checked:true },
-      { text:"Comprar regalo", checked:false },
-      { text:"Pagar recibo luz", checked:false },
-      { text:"Reservar restaurante", checked:false }
-    ]},
-
   { id:"planes", title:"Planes", type:"list", date:"Hoy", time:"6:37 p.m.",
     items:[
-      { text:"Cena el viernes", checked:true },
-      { text:"Viaje en primavera", checked:false },
-      { text:"Concierto en diciembre", checked:false },
-      { text:"Cumpleaños de Marta", checked:false }
+      { text:"Cena el viernes", checked:true },{ text:"Viaje en primavera", checked:false },
+      { text:"Concierto en diciembre", checked:false },{ text:"Cumpleaños de Marta", checked:false }
     ]},
-
-  // ===== AYER =====
-  { id:"trucos", title:"Trucos", type:"text", date:"Ayer", time:"6:37 p.m.",
-    body:"Trucos de magia:\n\nForzaje con baraja\nDoble lift\nGlide\nCarta marcada\nBaraja apilada\nForzaje clásico\nCambio de color" },
-
-  { id:"ideas", title:"Ideas", type:"text", date:"Ayer", time:"8:12 p.m.",
-    body:"Ideas:\n\nApp de notas para magos\nRutina nueva de forzaje\nVídeo para redes\nSistema de listas\nApp de entrenamiento\nGuion para show" },
-
-  { id:"paises", title:"Países", type:"list", date:"Ayer", time:"7:40 p.m.",
+  { id:"regalos", title:"Regalos", type:"list", date:"Ayer", time:"8:00 p.m.",
     items:[
-      { text:"España", checked:true },
-      { text:"Francia", checked:true },
-      { text:"Italia", checked:false },
-      { text:"Japón", checked:false },
-      { text:"Islandia", checked:false },
-      { text:"Nueva Zelanda", checked:false },
-      { text:"Noruega", checked:false },
-      { text:"Canadá", checked:false }
-    ]},
-
-  // ===== VIERNES =====
-  { id:"ejercicio", title:"Ejercicio", type:"list", date:"Viernes", time:"10:00 a.m.",
-    items:[
-      { text:"Correr 3 veces por semana", checked:false },
-      { text:"Gimnasio lunes y jueves", checked:false },
-      { text:"Estiramientos diarios", checked:true },
-      { text:"Beber 2L de agua", checked:false },
-      { text:"Dormir 8 horas", checked:false }
-    ]},
-
-  { id:"finanzas", title:"Finanzas", type:"list", date:"Viernes", time:"9:30 a.m.",
-    items:[
-      { text:"Ahorro mensual", checked:false },
-      { text:"Inversión a largo plazo", checked:false },
-      { text:"Fondo de emergencia", checked:true },
-      { text:"Presupuesto anual", checked:false },
-      { text:"Revisar suscripciones", checked:false }
-    ]},
-
-  // ===== JUEVES =====
-  { id:"regalos", title:"Regalos", type:"list", date:"Jueves", time:"8:00 p.m.",
-    items:[
-      { text:"Cumpleaños de Marta", checked:false },
-      { text:"Navidad", checked:false },
-      { text:"Aniversario", checked:false },
-      { text:"Día del padre", checked:false },
+      { text:"Cumpleaños de Marta", checked:false },{ text:"Navidad", checked:false },
+      { text:"Aniversario", checked:false },{ text:"Día del padre", checked:false },
       { text:"Día de la madre", checked:false }
     ]},
-
-  /* ← POSICIÓN 10: CARTAS */
-  { id:"cartas", title:"Cartas", type:"deck", date:"Jueves", time:"5:02 p.m.",
-    preview:"Baraja de póker revuelta…" },
-
-  { id:"viajes", title:"Próximos viajes", type:"list", date:"Jueves", time:"7:15 p.m.",
+  { id:"ejercicio", title:"Ejercicio", type:"list", date:"Ayer", time:"10:00 a.m.",
     items:[
-      { text:"Roma en marzo", checked:false },
-      { text:"Lisboa en mayo", checked:false },
-      { text:"París en verano", checked:false },
-      { text:"Berlín en otoño", checked:false }
+      { text:"Correr 3 veces por semana", checked:false },{ text:"Gimnasio lunes y jueves", checked:false },
+      { text:"Estiramientos diarios", checked:true },{ text:"Beber 2L de agua", checked:false },
+      { text:"Dormir 8 horas", checked:false }
     ]},
-
-  { id:"maleta", title:"Maleta", type:"list", date:"Jueves", time:"9:00 a.m.",
+  { id:"finanzas", title:"Finanzas", type:"list", date:"Ayer", time:"9:30 a.m.",
     items:[
-      { text:"Pasaporte", checked:true },
-      { text:"Cepillo de dientes", checked:false },
-      { text:"Cargador", checked:false },
-      { text:"Ropa", checked:false },
-      { text:"Cámara", checked:true },
-      { text:"Auriculares", checked:false }
+      { text:"Ahorro mensual", checked:false },{ text:"Inversión a largo plazo", checked:false },
+      { text:"Fondo de emergencia", checked:true },{ text:"Presupuesto anual", checked:false },
+      { text:"Revisar suscripciones", checked:false }
     ]},
-
-  { id:"recetas", title:"Recetas", type:"text", date:"Jueves", time:"7:20 p.m.",
+  { id:"recetas", title:"Recetas", type:"text", date:"Ayer", time:"7:20 p.m.",
     body:"Recetas:\n\nTortilla de patatas\nPasta carbonara\nEnsalada César\nSopa de verduras\nPaella valenciana\nGazpacho andaluz" },
-
-  // ===== 12 NOVIEMBRE =====
-  { id:"trabajo", title:"Trabajo", type:"list", date:"12 de noviembre", time:"6:00 p.m.",
+  /* 9 */ { id:"compras", title:"Compras", type:"list", date:"Viernes", time:"6:15 p.m.",
     items:[
-      { text:"Reunión el lunes", checked:true },
-      { text:"Informe el viernes", checked:false },
-      { text:"Preparar presentación", checked:false },
-      { text:"Actualizar CV", checked:false }
+      { text:"Leche", checked:false },{ text:"Pan", checked:false },
+      { text:"Huevos", checked:true },{ text:"Café", checked:false },
+      { text:"Manzanas", checked:false },{ text:"Detergente", checked:true },
+      { text:"Yogur", checked:false },{ text:"Pasta", checked:false }
     ]},
-
-  { id:"libros", title:"Libros", type:"list", date:"12 de noviembre", time:"9:10 a.m.",
+  /* 10 */ { id:"pendientes", title:"Pendientes", type:"list", date:"Viernes", time:"8:12 p.m.",
     items:[
-      { text:"El Quijote", checked:true },
-      { text:"1984", checked:true },
-      { text:"Dune", checked:false },
-      { text:"Cien años de soledad", checked:false },
+      { text:"Llamar al banco", checked:false },{ text:"Recoger paquete", checked:false },
+      { text:"Renovar DNI", checked:true },{ text:"Comprar regalo", checked:false },
+      { text:"Pagar recibo luz", checked:false },{ text:"Reservar restaurante", checked:false }
+    ]},
+  /* 11 */ { id:"cartas", title:"Cartas", type:"deck", date:"Viernes", time:"5:02 p.m.",
+    preview:"Baraja de póker revuelta…" },
+  { id:"viajes", title:"Próximos viajes", type:"list", date:"Viernes", time:"7:15 p.m.",
+    items:[
+      { text:"Roma en marzo", checked:false },{ text:"Lisboa en mayo", checked:false },
+      { text:"París en verano", checked:false },{ text:"Berlín en otoño", checked:false }
+    ]},
+  { id:"maleta", title:"Maleta", type:"list", date:"Viernes", time:"9:00 a.m.",
+    items:[
+      { text:"Pasaporte", checked:true },{ text:"Cepillo de dientes", checked:false },
+      { text:"Cargador", checked:false },{ text:"Ropa", checked:false },
+      { text:"Cámara", checked:true },{ text:"Auriculares", checked:false }
+    ]},
+  { id:"trabajo", title:"Trabajo", type:"list", date:"Jueves", time:"6:00 p.m.",
+    items:[
+      { text:"Reunión el lunes", checked:true },{ text:"Informe el viernes", checked:false },
+      { text:"Preparar presentación", checked:false },{ text:"Actualizar CV", checked:false }
+    ]},
+  { id:"libros", title:"Libros", type:"list", date:"Jueves", time:"9:10 a.m.",
+    items:[
+      { text:"El Quijote", checked:true },{ text:"1984", checked:true },
+      { text:"Dune", checked:false },{ text:"Cien años de soledad", checked:false },
       { text:"El Principito", checked:false }
     ]},
-
-  { id:"musica", title:"Música", type:"list", date:"12 de noviembre", time:"8:45 a.m.",
+  { id:"musica", title:"Música", type:"list", date:"Jueves", time:"8:45 a.m.",
     items:[
-      { text:"Playlist entrenamiento", checked:false },
-      { text:"Playlist relajarse", checked:false },
-      { text:"Playlist concentración", checked:false },
-      { text:"Playlist fiesta", checked:false }
+      { text:"Playlist entrenamiento", checked:false },{ text:"Playlist relajarse", checked:false },
+      { text:"Playlist concentración", checked:false },{ text:"Playlist fiesta", checked:false }
     ]},
-
-  // ===== 5 NOVIEMBRE =====
   { id:"tareas-casa", title:"Tareas de casa", type:"list", date:"5 de noviembre", time:"8:30 p.m.",
     items:[
-      { text:"Limpiar baño", checked:true },
-      { text:"Hacer la compra", checked:false },
-      { text:"Barrer cocina", checked:false },
-      { text:"Cambiar sábanas", checked:false },
+      { text:"Limpiar baño", checked:true },{ text:"Hacer la compra", checked:false },
+      { text:"Barrer cocina", checked:false },{ text:"Cambiar sábanas", checked:false },
       { text:"Regar plantas", checked:false }
     ]},
-
   { id:"manualidades", title:"Manualidades", type:"text", date:"5 de noviembre", time:"6:00 p.m.",
     body:"Materiales para proyecto:\n\nMadera\nPintura acrílica\nPinceles\nCinta métrica\nLija\nCola blanca" },
-
   { id:"peliculas", title:"Películas", type:"list", date:"5 de noviembre", time:"4:30 p.m.",
     items:[
-      { text:"El Padrino", checked:true },
-      { text:"Pulp Fiction", checked:true },
-      { text:"Matrix", checked:false },
-      { text:"Interstellar", checked:false },
+      { text:"El Padrino", checked:true },{ text:"Pulp Fiction", checked:true },
+      { text:"Matrix", checked:false },{ text:"Interstellar", checked:false },
       { text:"Gladiator", checked:false }
     ]},
-
-  // ===== 28 OCTUBRE =====
   { id:"actores", title:"Actores", type:"text", date:"28 de octubre", time:"6:37 p.m.",
     body:"Actores favoritos:\n\nLeonardo DiCaprio\nTom Hanks\nMeryl Streep\nMorgan Freeman\nScarlett Johansson\nBrad Pitt" },
-
   { id:"series", title:"Series", type:"list", date:"28 de octubre", time:"8:00 p.m.",
     items:[
-      { text:"Breaking Bad", checked:true },
-      { text:"Game of Thrones", checked:true },
-      { text:"The Office", checked:false },
-      { text:"Stranger Things", checked:false },
+      { text:"Breaking Bad", checked:true },{ text:"Game of Thrones", checked:true },
+      { text:"The Office", checked:false },{ text:"Stranger Things", checked:false },
       { text:"The Crown", checked:false }
     ]},
-
   { id:"restaurantes", title:"Restaurantes", type:"list", date:"28 de octubre", time:"9:15 p.m.",
     items:[
-      { text:"Italiano del centro", checked:false },
-      { text:"Sushi nuevo", checked:false },
-      { text:"Tapería de siempre", checked:true },
-      { text:"Brunch del barrio", checked:false }
+      { text:"Italiano del centro", checked:false },{ text:"Sushi nuevo", checked:false },
+      { text:"Tapería de siempre", checked:true },{ text:"Brunch del barrio", checked:false }
     ]},
-
-  // ===== 15 OCTUBRE =====
   { id:"proyectos", title:"Proyectos", type:"text", date:"15 de octubre", time:"10:00 a.m.",
     body:"Proyectos personales:\n\nApp de notas para magos\nCanal de YouTube\nCurso de fotografía\nBlog personal\nPodcast de magia" },
-
   { id:"habitos", title:"Hábitos", type:"list", date:"15 de octubre", time:"9:30 a.m.",
     items:[
-      { text:"Leer 20 min al día", checked:true },
-      { text:"Meditar 10 min", checked:false },
-      { text:"Escribir diario", checked:false },
-      { text:"Caminar 10.000 pasos", checked:false },
+      { text:"Leer 20 min al día", checked:true },{ text:"Meditar 10 min", checked:false },
+      { text:"Escribir diario", checked:false },{ text:"Caminar 10.000 pasos", checked:false },
       { text:"No móvil antes de dormir", checked:false }
     ]},
-
   { id:"cursos", title:"Cursos", type:"list", date:"15 de octubre", time:"8:45 a.m.",
     items:[
-      { text:"JavaScript avanzado", checked:true },
-      { text:"Diseño UI", checked:false },
-      { text:"Inglés C1", checked:false },
-      { text:"Fotografía básica", checked:false }
+      { text:"JavaScript avanzado", checked:true },{ text:"Diseño UI", checked:false },
+      { text:"Inglés C1", checked:false },{ text:"Fotografía básica", checked:false }
     ]},
-
-  // ===== 3 OCTUBRE =====
   { id:"vocabulario", title:"Vocabulario inglés", type:"list", date:"3 de octubre", time:"7:00 p.m.",
     items:[
-      { text:"Serendipity", checked:true },
-      { text:"Ephemeral", checked:false },
-      { text:"Resilience", checked:false },
-      { text:"Ubiquitous", checked:false }
+      { text:"Serendipity", checked:true },{ text:"Ephemeral", checked:false },
+      { text:"Resilience", checked:false },{ text:"Ubiquitous", checked:false }
     ]},
-
   { id:"juegos", title:"Juegos", type:"list", date:"3 de octubre", time:"6:30 p.m.",
     items:[
-      { text:"Ajedrez online", checked:false },
-      { text:"Sudoku diario", checked:true },
-      { text:"Solitario", checked:false },
-      { text:"Puzzle 1000 piezas", checked:false }
+      { text:"Ajedrez online", checked:false },{ text:"Sudoku diario", checked:true },
+      { text:"Solitario", checked:false },{ text:"Puzzle 1000 piezas", checked:false }
     ]},
-
   { id:"favoritos", title:"Favoritos", type:"text", date:"3 de octubre", time:"5:00 p.m.",
     body:"Cosas favoritas:\n\nColor: azul\nComida: pizza\nBebida: café\nEstación: otoño\nCiudad: Roma" },
-
-  // ===== 20 SEPTIEMBRE =====
   { id:"frases", title:"Frases célebres", type:"text", date:"20 de septiembre", time:"9:00 a.m.",
     body:"Frases:\n\n\"La magia está en las manos del que sabe mirar\"\n\"Todo lo que imaginas es real\"\n\"El mejor truco es el que no se ve\"\n\"La práctica hace al mago\"" },
-
   { id:"canciones", title:"Canciones", type:"list", date:"20 de septiembre", time:"8:30 a.m.",
     items:[
-      { text:"Bohemian Rhapsody", checked:true },
-      { text:"Imagine", checked:true },
-      { text:"Stairway to Heaven", checked:false },
-      { text:"Hotel California", checked:false }
+      { text:"Bohemian Rhapsody", checked:true },{ text:"Imagine", checked:true },
+      { text:"Stairway to Heaven", checked:false },{ text:"Hotel California", checked:false }
     ]},
-
   { id:"deseos", title:"Lista de deseos", type:"list", date:"20 de septiembre", time:"7:45 a.m.",
     items:[
-      { text:"Baraja Bicycle nueva", checked:true },
-      { text:"Cámara réflex", checked:false },
-      { text:"Libro de magia antigua", checked:false },
-      { text:"Maleta de viaje", checked:false },
+      { text:"Baraja Bicycle nueva", checked:true },{ text:"Cámara réflex", checked:false },
+      { text:"Libro de magia antigua", checked:false },{ text:"Maleta de viaje", checked:false },
       { text:"Auriculares buenos", checked:false }
     ]}
 ];
@@ -469,11 +368,18 @@ let NOTES = [
    ============================================================ */
 let currentView = "list";
 let currentNote = null;
-let forcedNumber = null;
-
-let firstDigit = null;
 let captureEnabled = true;
 let trainingMode = false;
+
+let firstDigit = null;
+let mode = null;
+let position = null;
+let phase = "idle";
+let valueTens = null;
+let chosenValue = null;
+let chosenSuit = null;
+let lockedCard = null;
+let savedScroll = 0;
 
 /* ============================================================
    BARAJA
@@ -494,25 +400,77 @@ function shuffle(arr) {
   }
   return a;
 }
-function build52DeckWithForced(pos) {
-  let deck = shuffle(buildDeck()).filter(c => c !== "A ♦️");
-  const list = []; let di = 0;
+
+/* 52 cartas con UNA carta forzada en pos */
+function build52DeckWithForced(pos, forcedCardString) {
+  const canonical = (forcedCardString || CARTA_FORZADA).replace(/\s+/g," ").trim();
+  const deck = shuffle(buildDeck()).filter(c => c !== canonical);
+  const list = [];
+  let di = 0;
   for (let i = 1; i <= 52; i++) {
-    if (i === pos) list.push({ n: i, card: CARTA_FORZADA });
-    else list.push({ n: i, card: deck[di++] });
+    if (i === pos) list.push({ n:i, card: canonical });
+    else list.push({ n:i, card: deck[di++] });
+  }
+  return list;
+}
+
+/* 52 cartas con DOS cartas forzadas (modo Sistibbens):
+   - Si pos !== 1:  pos 1 = raw (antes de la suma)  ·  pos = transformada
+   - Si pos === 1:  pos 1 = transformada  ·  pos 2 = raw
+   (la carta raw nunca aparece en la posición que pide el espectador) */
+function build52DeckWithSistibbens(pos, rawCardStr, transformedStr) {
+  const canonicalRaw = rawCardStr.replace(/\s+/g," ").trim();
+  const canonicalTrans = transformedStr.replace(/\s+/g," ").trim();
+  const deck = shuffle(buildDeck()).filter(c => c !== canonicalRaw && c !== canonicalTrans);
+
+  let rawPos, transPos;
+  if (pos === 1) {
+    transPos = 1;
+    rawPos = 2;
+  } else {
+    rawPos = 1;
+    transPos = pos;
+  }
+
+  const list = [];
+  let di = 0;
+  for (let i = 1; i <= 52; i++) {
+    if (i === rawPos) list.push({ n:i, card: canonicalRaw });
+    else if (i === transPos) list.push({ n:i, card: canonicalTrans });
+    else list.push({ n:i, card: deck[di++] });
   }
   return list;
 }
 
 /* ============================================================
-   SVGs
+   SVGs — ICONOS ORIGINALES iOS
    ============================================================ */
 const svgShare = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
 const svgMore = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><circle cx="8" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>`;
-const svgChecklist = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="6.5" r="2.2"/><path d="M10 6.5h10"/><circle cx="5.5" cy="17.5" r="2.2"/><path d="M10 17.5h10"/></svg>`;
-const svgPaperclip = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4l7.7-7.7"/></svg>`;
-const svgMarkup = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9 16.5l3-9 3 9"/><path d="M10 14h4"/></svg>`;
-const svgCompose = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+
+const svgChecklist = `<svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+  <circle cx="5.5" cy="7.5" r="3.5" fill="currentColor"/>
+  <path d="M3.7 7.6l1.3 1.3 2.2-2.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="12" y1="7.5" x2="23" y2="7.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  <circle cx="5.5" cy="18.5" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+  <line x1="12" y1="18.5" x2="23" y2="18.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+</svg>`;
+
+const svgPaperclip = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+</svg>`;
+
+const svgMarkup = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="12" cy="12" r="9.5"/>
+  <path d="M9.2 16.2L12 7.8l2.8 8.4"/>
+  <path d="M10.2 13.8h3.6"/>
+  <path d="M12 16.2v2.3"/>
+</svg>`;
+
+const svgCompose = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-7"/>
+  <path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+</svg>`;
 
 /* ============================================================
    HELPERS
@@ -526,15 +484,50 @@ function notePreview(note) {
   }
   return (note.body || "").split("\n")[0].substring(0, 40);
 }
+function valueToString(v) { return VALORS_FACE[v] || String(v); }
 
 /* ============================================================
-   RENDER: LISTA PRINCIPAL
+   MATRIZ
    ============================================================ */
-function renderList() {
+function renderMatrix() {
+  const m = document.getElementById("matrixDebug");
+  m.innerHTML = "";
+  const isSuit = (phase === "awaitingSuit");
+  m.dataset.mode = isSuit ? "suit" : "number";
+  const list = isSuit ? SUITS_GRID : DIGITS;
+  list.forEach(v => {
+    const d = document.createElement("div");
+    d.textContent = v;
+    m.appendChild(d);
+  });
+}
+
+/* ============================================================
+   TÍTULO PEGAJOSO
+   ============================================================ */
+function updateStickyTitle() {
+  const bigTitle = document.getElementById('folderTitle');
+  const navTitle = document.getElementById('navTitle');
+  if (!bigTitle || !navTitle) {
+    if (navTitle) navTitle.classList.remove('visible');
+    return;
+  }
+  const navbarRect = document.getElementById('navbar').getBoundingClientRect();
+  const titleRect = bigTitle.getBoundingClientRect();
+  if (titleRect.bottom < navbarRect.bottom + 5) {
+    navTitle.textContent = 'Listas';
+    navTitle.classList.add('visible');
+  } else {
+    navTitle.classList.remove('visible');
+  }
+}
+
+/* ============================================================
+   RENDER LISTA
+   ============================================================ */
+function renderList(restore = true) {
   currentView = "list";
   currentNote = null;
-  forcedNumber = null;
-  firstDigit = null;
 
   document.getElementById("navbar").classList.remove("note-mode");
   document.getElementById("mainView").classList.remove("note-mode");
@@ -542,10 +535,11 @@ function renderList() {
 
   document.getElementById("backBtn").classList.remove("hidden");
   document.getElementById("backText").textContent = "Carpetas";
+
   document.getElementById("navRight").innerHTML = `
-    <div class="nav-btn">${svgShare}</div>
     <div class="nav-btn">${svgMore}</div>
   `;
+  document.getElementById('navTitle').classList.remove('visible');
 
   const main = document.getElementById("mainView");
   main.innerHTML = `
@@ -601,7 +595,7 @@ function renderList() {
           row.dataset.handled = "0";
           return;
         }
-        openNote(n, n.type === "deck" ? (forcedNumber || 42) : null);
+        openNote(n);
       });
       card.appendChild(row);
     });
@@ -618,21 +612,30 @@ function renderList() {
 
   captureEnabled = true;
   attachTitleTripleTap();
-  attachCartasHandler();
+  attachRowHandlers();
+
+  if (restore) {
+    requestAnimationFrame(() => {
+      main.scrollTop = savedScroll;
+      updateStickyTitle();
+    });
+  }
 }
 
 /* ============================================================
-   RENDER: NOTA ABIERTA
+   RENDER NOTA
    ============================================================ */
-function openNote(note, number) {
+function openNote(note) {
+  savedScroll = document.getElementById("mainView").scrollTop;
+
   currentView = "note";
   currentNote = note;
-  forcedNumber = number;
   captureEnabled = false;
 
   document.getElementById("navbar").classList.add("note-mode");
   document.getElementById("mainView").classList.add("note-mode");
   document.getElementById("bottomBar").classList.add("note-mode");
+  document.getElementById('navTitle').classList.remove('visible');
 
   document.getElementById("backBtn").classList.remove("hidden");
   document.getElementById("backText").textContent = "Listas";
@@ -650,14 +653,47 @@ function openNote(note, number) {
   const body = document.getElementById("noteBody");
 
   if (note.type === "deck") {
-    const pos = Math.min(52, Math.max(1, number || 42));
-    const deckList = build52DeckWithForced(pos);
-    deckList.forEach(item => {
-      const row = document.createElement("div");
-      row.className = "card-line";
-      row.innerHTML = `<span class="num">${item.n}.</span><span class="card-name">&nbsp;${item.card}</span>`;
-      body.appendChild(row);
-    });
+    const pos = Math.min(52, Math.max(1, position || 42));
+
+    /* ---- MODO SISTIBBENS (DOS cartas forzadas) ---- */
+    if (mode === "sistibbens" && lockedCard && chosenValue && chosenSuit) {
+      const rawCardStr = valueToString(chosenValue) + " " + chosenSuit;
+      const transformedStr = lockedCard.value + " " + lockedCard.suit;
+      const deckList = build52DeckWithSistibbens(pos, rawCardStr, transformedStr);
+      deckList.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "card-line";
+        row.innerHTML = `<span class="num">${item.n}.</span><span class="card-name">&nbsp;${item.card}</span>`;
+        body.appendChild(row);
+      });
+      if (trainingMode) {
+        if (pos === 1) {
+          showToast(`Sistibbens · ${transformedStr} → pos 1 · ${rawCardStr} → pos 2 (raw movida)`);
+        } else {
+          showToast(`Sistibbens · ${rawCardStr} → pos 1 · ${transformedStr} → pos ${pos}`);
+        }
+      }
+    }
+    /* ---- A♦️ normal / Carta real ---- */
+    else {
+      let forced = CARTA_FORZADA;
+      if ((mode === "sistibbens" || mode === "cartaReal") && lockedCard) {
+        forced = lockedCard.value + " " + lockedCard.suit;
+      }
+      const deckList = build52DeckWithForced(pos, forced);
+      deckList.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "card-line";
+        row.innerHTML = `<span class="num">${item.n}.</span><span class="card-name">&nbsp;${item.card}</span>`;
+        body.appendChild(row);
+      });
+      if (trainingMode) {
+        if (mode === "cartaReal" && lockedCard)
+          showToast(`Carta real · ${lockedCard.value} ${lockedCard.suit} · pos ${pos}`);
+        else
+          showToast(`A♦️ normal · pos ${pos}`);
+      }
+    }
   }
   else if (note.type === "list") {
     note.items.forEach((item, idx) => {
@@ -693,14 +729,14 @@ function openNote(note, number) {
 
   document.getElementById("toolChecklist").addEventListener("click", () => {
     if (currentNote.type === "list") {
-      currentNote.items.push({ text: "Nuevo elemento", checked: false });
-      openNote(currentNote, forcedNumber);
+      currentNote.items.push({ text:"Nuevo elemento", checked:false });
+      openNote(currentNote);
     } else {
       const lines = (currentNote.body || "").split("\n").filter(l => l.trim());
       currentNote.type = "list";
-      currentNote.items = lines.map(l => ({ text: l, checked: false }));
-      if (currentNote.items.length === 0) currentNote.items.push({ text: "Nuevo elemento", checked: false });
-      openNote(currentNote, forcedNumber);
+      currentNote.items = lines.map(l => ({ text:l, checked:false }));
+      if (currentNote.items.length === 0) currentNote.items.push({ text:"Nuevo elemento", checked:false });
+      openNote(currentNote);
     }
   });
   document.getElementById("toolAttach").addEventListener("click", () => showToast("Adjuntar (demo)"));
@@ -717,105 +753,224 @@ function createNewNote() {
   const newId = "nueva-" + Date.now();
   const now = new Date();
   NOTES.unshift({
-    id: newId,
-    title: "Nueva nota",
-    type: "text",
-    date: "Hoy",
+    id: newId, title:"Nueva nota", type:"text", date:"Hoy",
     time: now.toLocaleTimeString("es-ES", { hour:"2-digit", minute:"2-digit" }),
-    body: ""
+    body:""
   });
-  renderList();
+  savedScroll = 0;
+  renderList(false);
 }
 
 /* ============================================================
-   TOAST — SOLO MODO ENTRENAMIENTO
+   TOAST
    ============================================================ */
-const matrixDebug = document.getElementById("matrixDebug");
 const debugToast = document.getElementById("debugToast");
-
 function showToast(msg) {
   if (!trainingMode) return;
   debugToast.textContent = msg;
   debugToast.classList.add("show");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => debugToast.classList.remove("show"), 1400);
+  showToast._t = setTimeout(() => debugToast.classList.remove("show"), 1600);
 }
 
 /* ============================================================
-   CELDA DE LA MATRIZ 3x4
+   CELDAS
    ============================================================ */
 function cellFromPoint(x, y) {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const col = Math.min(2, Math.max(0, Math.floor(x / (w / 3))));
   const row = Math.min(3, Math.max(0, Math.floor(y / (h / 4))));
-  return DIGITS[row * 3 + col];
+  return { type:"digit", value: DIGITS[row * 3 + col] };
+}
+function suitFromPoint(x, y) {
+  const w = window.innerWidth, h = window.innerHeight;
+  const col = Math.min(1, Math.max(0, Math.floor(x / (w / 2))));
+  const row = Math.min(1, Math.max(0, Math.floor(y / (h / 2))));
+  return SUITS_GRID[row * 2 + col];
 }
 
 /* ============================================================
-   TOQUE 1: primer pointerdown en pantalla
+   POINTERDOWN GLOBAL
    ============================================================ */
 function onDocPointerDown(e) {
   if (!captureEnabled || currentView !== "list") return;
-  if (firstDigit !== null) return;
   if (e.target.closest(".navbar")) return;
 
-  const d = cellFromPoint(e.clientX, e.clientY);
-  if (!/^[0-9]$/.test(d)) return;
+  const cell = cellFromPoint(e.clientX, e.clientY);
 
-  firstDigit = d;
-  showToast(`1er toque (swipe inicio): ${d}`);
+  if (cell.type === "digit" && cell.value === "#") {
+    if (mode || position || phase !== "idle" || firstDigit !== null || valueTens !== null) {
+      resetAll();
+      showToast("Cancelado con #");
+    }
+    return;
+  }
+
+  if (phase === "idle" && mode === null && firstDigit === null && cell.type === "digit" && /^[0-9]$/.test(cell.value)) {
+    firstDigit = cell.value;
+    showToast(`Pos decena: ${firstDigit}`);
+    return;
+  }
+
+  if (phase === "awaitingValue1" && valueTens === null && cell.type === "digit" && /^[0-9]$/.test(cell.value)) {
+    valueTens = cell.value;
+    showToast(`Valor decena: ${valueTens}`);
+    return;
+  }
 }
 document.addEventListener("pointerdown", onDocPointerDown, true);
 
 /* ============================================================
-   TOQUE 2: click sobre fila "Cartas"
+   HANDLERS DE FILAS
    ============================================================ */
-function attachCartasHandler() {
-  const cartasRow = document.querySelector('.note-row[data-nid="cartas"]');
-  if (!cartasRow) return;
+function attachRowHandlers() {
+  document.querySelectorAll(".note-row").forEach(row => {
+    const nid = row.dataset.nid;
+    if (!nid) return;
+    const note = NOTES.find(n => n.id === nid);
 
-  cartasRow.addEventListener("click", (e) => {
-    if (!captureEnabled) return;
-    if (firstDigit === null) return;
+    row.addEventListener("click", (e) => {
+      if (!captureEnabled) return;
 
-    const secondDigit = cellFromPoint(e.clientX, e.clientY);
-    if (!/^[0-9]$/.test(secondDigit)) {
-      firstDigit = null;
-      return;
-    }
+      const cell = cellFromPoint(e.clientX, e.clientY);
 
-    const number = parseInt(firstDigit + secondDigit, 10);
-    showToast(`2do toque (tap Cartas): ${secondDigit} → Forzado: ${number}`);
+      if (cell.type === "digit" && cell.value === "#") {
+        resetAll();
+        showToast("Cancelado con #");
+        row.dataset.handled = "1";
+        openNote(note);
+        return;
+      }
 
-    cartasRow.dataset.handled = "1";
+      if (phase === "awaitingSuit" && nid === "cartas") {
+        const suit = suitFromPoint(e.clientX, e.clientY);
+        chosenSuit = suit;
+        lockedCard = computeCard(mode, chosenValue, suit);
+        phase = "idle";
+        renderMatrix();
+        showToast(`Carta: ${lockedCard.value} ${lockedCard.suit}`);
+        row.dataset.handled = "1";
+        openNote(note);
+        return;
+      }
 
-    const cartasNote = NOTES.find(n => n.id === "cartas");
-    if (cartasNote) openNote(cartasNote, number);
+      if (phase === "awaitingValue1" && valueTens !== null &&
+          cell.type === "digit" && /^[0-9]$/.test(cell.value)) {
+        const units = cell.value;
+        const val = parseInt(valueTens + units, 10);
+        if (val >= 1 && val <= 13) {
+          chosenValue = val;
+          phase = "awaitingSuit";
+          renderMatrix();
+          showToast(`Valor: ${val} · elige palo al abrir Cartas`);
+          row.dataset.handled = "1";
+          openNote(note);
+          return;
+        } else {
+          valueTens = null;
+          showToast("Valor inválido (01-13)");
+          row.dataset.handled = "1";
+          return;
+        }
+      }
 
-    firstDigit = null;
-  }, true);
+      if (phase === "idle" && mode === null && firstDigit !== null &&
+          cell.type === "digit" && /^[0-9]$/.test(cell.value)) {
+        const pos = Math.min(52, Math.max(1, parseInt(firstDigit + cell.value, 10)));
+        position = pos;
+        firstDigit = null;
+
+        if (nid === "cartas") {
+          mode = "normal";
+          lockedCard = null;
+          renderMatrix();
+          showToast(`A♦️ normal · pos ${pos}`);
+          row.dataset.handled = "1";
+          openNote(note);
+          return;
+        }
+        if (nid === "compras") {
+          mode = "sistibbens";
+          lockedCard = null;
+          phase = "awaitingValue1";
+          valueTens = null;
+          renderMatrix();
+          showToast(`Sistibbens · pos ${pos}`);
+          row.dataset.handled = "1";
+          openNote(note);
+          return;
+        }
+        if (nid === "pendientes") {
+          mode = "cartaReal";
+          lockedCard = null;
+          phase = "awaitingValue1";
+          valueTens = null;
+          renderMatrix();
+          showToast(`Carta real · pos ${pos}`);
+          row.dataset.handled = "1";
+          openNote(note);
+          return;
+        }
+        row.dataset.handled = "1";
+        openNote(note);
+        return;
+      }
+
+      row.dataset.handled = "1";
+      openNote(note);
+    }, true);
+  });
 }
 
 /* ============================================================
-   MODO ENTRENAMIENTO: triple tap en el título grande "Listas"
+   CÁLCULO DE CARTA
+   ============================================================ */
+function computeCard(m, rawValue, rawSuit) {
+  if (!rawValue || !rawSuit) return null;
+  if (m === "sistibbens") {
+    const v = ((rawValue - 1 + 3) % 13) + 1;
+    const s = SUITS_NEXT[rawSuit] || rawSuit;
+    return { value: valueToString(v), suit: s };
+  }
+  if (m === "cartaReal") {
+    return { value: valueToString(rawValue), suit: rawSuit };
+  }
+  return null;
+}
+
+/* ============================================================
+   RESET
+   ============================================================ */
+function resetAll() {
+  firstDigit = null;
+  mode = null;
+  position = null;
+  phase = "idle";
+  valueTens = null;
+  chosenValue = null;
+  chosenSuit = null;
+  lockedCard = null;
+  renderMatrix();
+}
+
+/* ============================================================
+   TRIPLE TAP
    ============================================================ */
 function attachTitleTripleTap() {
   const title = document.getElementById("folderTitle");
   if (!title) return;
-
-  let taps = 0;
-  let timer = null;
-
+  let taps = 0, timer = null;
   title.addEventListener("click", (e) => {
     e.stopPropagation();
     taps++;
     clearTimeout(timer);
-    timer = setTimeout(() => { taps = 0; }, 600);
-
+    timer = setTimeout(() => taps = 0, 600);
     if (taps === 3) {
       trainingMode = !trainingMode;
-      matrixDebug.classList.toggle("on", trainingMode);
+      const m = document.getElementById("matrixDebug");
+      m.classList.toggle("on", trainingMode);
+      renderMatrix();
       showToast(trainingMode ? "Modo entrenamiento ON" : "Modo entrenamiento OFF");
       taps = 0;
     }
@@ -823,16 +978,22 @@ function attachTitleTripleTap() {
 }
 
 /* ============================================================
-   BOTÓN VOLVER
+   VOLVER
    ============================================================ */
 document.getElementById("backBtn").addEventListener("click", () => {
-  if (currentView === "note") renderList();
+  if (currentView === "note") renderList(true);
 });
+
+/* ============================================================
+   SCROLL PEGAJOSO
+   ============================================================ */
+document.getElementById("mainView").addEventListener("scroll", updateStickyTitle);
 
 /* ============================================================
    INIT
    ============================================================ */
-renderList();
+renderMatrix();
+renderList(false);
 </script>
 </body>
 </html>
